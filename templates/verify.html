@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Verification Portal | Digital Trust{% endblock %}
+{% block head %}
+<style>
+    .verify-layout {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-top: 5rem;
+        text-align: center;
+    }
+
+    .v-pre h2 {
+        font-family: var(--font-head);
+        font-size: 4rem;
+        letter-spacing: -3px;
+        margin-bottom: 3.5rem;
+    }
+
+    .v-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 5rem;
+    }
+
+    .v-zone {
+        background: var(--glass);
+        border: 2px dashed var(--glass-border);
+        border-radius: 3rem;
+        padding: 5rem 3rem;
+        transition: all 0.4s ease;
+        cursor: pointer;
+    }
+
+    .v-zone:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: var(--primary);
+    }
+
+    .v-zone h4 {
+        font-family: var(--font-head);
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .v-zone span {
+        color: var(--text-dim);
+        font-size: 0.9rem;
+    }
+
+    .v-icon {
+        font-size: 3rem;
+        display: block;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Result styles */
+    .v-result-hero {
+        font-family: var(--font-head);
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+        letter-spacing: -2px;
+    }
+
+    .v-result-sub {
+        color: var(--text-dim);
+        font-size: 1.15rem;
+        margin-bottom: 5rem;
+    }
+
+    .v-status-success {
+        color: #10b981;
+    }
+
+    .v-status-fail {
+        color: #ff4d4d;
+    }
+
+    .otp-input {
+        background: rgba(5, 5, 5, 0.5);
+        border: 2px solid var(--primary);
+        font-size: 3rem;
+        text-align: center;
+        letter-spacing: 2rem;
+        padding: 2rem;
+        font-family: var(--font-head);
+        font-weight: 800;
+        border-radius: 2rem;
+        width: 100%;
+        max-width: 500px;
+        margin-bottom: 4rem;
+    }
+
+    .otp-input::placeholder {
+        letter-spacing: normal;
+        font-size: 1rem;
+        opacity: 0.2;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-layout">
+    {% if stage == 'OTP' %}
+    <h1 class="v-result-hero">Identity Confirmation</h1>
+    <p class="v-result-sub">Initiating 2-Factor Authentication Sequence for DocID: {{ doc_id }}</p>
+
+    <form action="{{ url_for('verify') }}" method="post" style="max-width: 600px; margin: 0 auto;">
+        <input type="text" name="otp" class="otp-input" maxlength="6" required placeholder="000000">
+        <button type="submit" class="btn btn-primary"
+            style="width: 100%; padding: 1.5rem; font-size: 1rem; letter-spacing: 3px;">VALIDATE ACCESS CODE</button>
+        <div
+            style="margin-top: 3rem; padding: 1.5rem; background: rgba(129, 140, 248, 0.1); border-radius: 1.25rem; font-size: 0.9rem; font-weight: 600;">
+            MOCK DEBUG: Access OTP is <code>{{ otp }}</code>
+        </div>
+    </form>
+
+    {% elif status %}
+    {% if status == 'VERIFIED' %}
+    <h1 class="v-result-hero v-status-success">Cleared For Trust</h1>
+    <p class="v-result-sub">Document cryptographic fingerprint matched global decentralized ledger for {{ doc_id }}</p>
+    <div class="card" style="max-width: 600px; margin: 0 auto; padding: 4rem 3rem; text-align: left;">
+        <h4 style="font-family: var(--font-head); font-size: 1.5rem; margin-bottom: 1.5rem;">Validation Report</h4>
+        <ul style="color: var(--text-dim); font-size: 1rem; line-height: 2; list-style: none; padding-left: 0;">
+            <li><span style="color: #10b981; font-weight: 800; margin-right: 1rem;">✓</span> Ledger Anchor Identity
+                Verified</li>
+            <li><span style="color: #10b981; font-weight: 800; margin-right: 1rem;">✓</span> Artificial Modulation
+                Absent</li>
+            <li><span style="color: #10b981; font-weight: 800; margin-right: 1rem;">✓</span> Fingerprint Continuity
+                Validated</li>
+        </ul>
+        <a href="{{ url_for('verify') }}" class="btn btn-primary"
+            style="width: 100%; margin-top: 3.5rem; padding: 1.25rem;">Initiate New Validation</a>
+    </div>
+    {% else %}
+    <h1 class="v-result-hero v-status-fail">Trust Deviation</h1>
+    <p class="v-result-sub">Validation failed. Cryptographical mismatch detected.</p>
+    <div class="card" style="max-width: 600px; margin: 0 auto; padding: 4rem 3rem; text-align: left;">
+        <h4 style="font-family: var(--font-head); font-size: 1.5rem; margin-bottom: 1.5rem;">Audit Failure Reason</h4>
+        <p style="color: var(--text-dim); font-size: 1.1rem; line-height: 1.8;">{{ reason }}</p>
+        <a href="{{ url_for('verify') }}" class="btn btn-primary"
+            style="width: 100%; margin-top: 3.5rem; padding: 1.25rem;">Re-Initiate Protocol</a>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="v-pre">
+        <h2>Asset Cross-Chain Verification</h2>
+    </div>
+
+    <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data">
+        <div class="v-grid">
+            <div class="v-zone" id="v-zone-img" onclick="document.getElementById('image').click();">
+                <input type="file" id="image" name="image" accept="image/*" required 
+                    style="opacity: 0; position: absolute; width: 0; height: 0; pointer-events: none;">
+                <label for="image" style="cursor: pointer;" onclick="event.stopPropagation();">
+                    <span class="v-icon">🖼️</span>
+                    <h4 id="v-img-h">Source Asset</h4>
+                    <span id="v-img-s">Primary document image file</span>
+                </label>
+            </div>
+
+            <div class="v-zone" id="v-zone-qr" onclick="document.getElementById('qr_code').click();">
+                <input type="file" id="qr_code" name="qr_code" accept="image/*" required 
+                    style="opacity: 0; position: absolute; width: 0; height: 0; pointer-events: none;">
+                <label for="qr_code" style="cursor: pointer;" onclick="event.stopPropagation();">
+                    <span class="v-icon">🔳</span>
+                    <h4 id="v-qr-h">Trust Seal</h4>
+                    <span id="v-qr-s">Registration fingerprint QR</span>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary"
+            style="width: 100%; padding: 1.75rem; font-size: 1.15rem; letter-spacing: 4px;">ACTIVATE CROSS-CHECK
+            WORKFLOW</button>
+    </form>
+    {% endif %}
+</div>
+
+<script>
+    const imgInp = document.getElementById('image');
+    const qrInp = document.getElementById('qr_code');
+    const imgH = document.getElementById('v-img-h');
+    const qrH = document.getElementById('v-qr-h');
+    const imgS = document.getElementById('v-img-s');
+    const qrS = document.getElementById('v-qr-s');
+
+    imgInp.onchange = () => { 
+        if (imgInp.files[0]) { 
+            imgH.textContent = imgInp.files[0].name.toUpperCase(); 
+            imgH.style.color = 'var(--primary)'; 
+            imgS.textContent = "Asset selected and ready for audit.";
+            document.getElementById('v-zone-img').style.borderColor = 'var(--primary)';
+        } 
+    };
+    qrInp.onchange = () => { 
+        if (qrInp.files[0]) { 
+            qrH.textContent = qrInp.files[0].name.toUpperCase(); 
+            qrH.style.color = 'var(--primary)'; 
+            qrS.textContent = "Trust Seal calibrated.";
+            document.getElementById('v-zone-qr').style.borderColor = 'var(--primary)';
+        } 
+    };
+</script>
+{% endblock %}

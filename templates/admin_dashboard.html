@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+{% block title %}Central Command | Digital Trust Admin{% endblock %}
+{% block head %}
+<style>
+    .admin-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        padding-top: 2rem;
+    }
+
+    .main-card {
+        grid-column: span 2;
+        padding: 4.5rem 4.5rem;
+        background: radial-gradient(circle at top right, rgba(129, 140, 248, 0.1), transparent), var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 3.5rem;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .stat-box {
+        text-align: center;
+        flex: 1;
+        position: relative;
+    }
+
+    .stat-box:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 15%;
+        height: 70%;
+        width: 1px;
+        background: linear-gradient(to bottom, transparent, var(--glass-border), transparent);
+    }
+
+    .stat-box h4 {
+        font-family: var(--font-main);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-box .val {
+        font-family: var(--font-head);
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1;
+        background: linear-gradient(to right, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .sub-card {
+        padding: 3.5rem 2.75rem;
+        height: min-content;
+    }
+
+    .sub-card h3 {
+        font-family: var(--font-head);
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .sub-card-p {
+        color: var(--text-dim);
+        margin-bottom: 3.25rem;
+        font-size: 0.95rem;
+    }
+
+    .user-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .u-item {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--glass-border);
+        padding: 1.5rem 1.75rem;
+        border-radius: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .u-item:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: #fff;
+    }
+
+    .u-info h5 {
+        font-family: var(--font-main);
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .u-info p {
+        font-size: 0.8rem;
+        color: var(--text-dim);
+        font-weight: 500;
+    }
+
+    .u-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .btn-xs {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.65rem;
+        border-radius: 4px;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+        border: none;
+    }
+
+    .audit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        max-height: 500px;
+        overflow-y: auto;
+        padding-right: 1.25rem;
+    }
+
+    .audit-item {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 1.5rem 2rem;
+        border-radius: 1.5rem;
+        border-left: 5px solid var(--primary);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .audit-item.fail {
+        border-left-color: var(--danger);
+        box-shadow: 0 0 20px rgba(255, 77, 77, 0.05);
+    }
+
+    .audit-item.success {
+        border-left-color: #10b981;
+    }
+
+    .audit-main p {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .audit-main span {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .audit-time {
+        text-align: right;
+        color: var(--text-dim);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .admin-bar {
+        grid-column: span 2;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    /* Pending Approvals Section */
+    .pending-section {
+        grid-column: span 2;
+    }
+
+    .pending-item {
+        background: rgba(251, 191, 36, 0.03);
+        border: 1px solid rgba(251, 191, 36, 0.15);
+        padding: 1.5rem 1.75rem;
+        border-radius: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+    }
+
+    .pending-item:hover {
+        background: rgba(251, 191, 36, 0.06);
+        border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    .pending-badge {
+        display: inline-block;
+        background: rgba(251, 191, 36, 0.1);
+        color: #fbbf24;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.6rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.6rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .role-badge.admin {
+        background: rgba(129, 140, 248, 0.1);
+        color: var(--primary);
+    }
+
+    .role-badge.moderator {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .role-badge.user-role {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-dim);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-dim);
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <div class="admin-bar">
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('export_ledger') }}" class="btn btn-outline"
+            style="border-radius: 100px; padding: 0.75rem 1.5rem; font-size: 0.9rem;">📥 Export Ledger (PDF)</a>
+        {% endif %}
+    </div>
+
+    <div class="main-card">
+        <div class="stat-box">
+            <h4>Network Identity Count</h4>
+            <div class="val">{{ users|length }}</div>
+        </div>
+        <div class="stat-box">
+            <h4>Global Audit Record</h4>
+            <div class="val">{{ activities|length }}</div>
+        </div>
+        <div class="stat-box">
+            <h4>Pending Approvals</h4>
+            <div class="val" style="{% if pending_users|length > 0 %}color: #fbbf24; -webkit-text-fill-color: #fbbf24;{% endif %}">{{ pending_users|length }}</div>
+        </div>
+        <div class="stat-box">
+            <h4>Daily Resilience</h4>
+            <div class="val">{% if analytics.daily %}{{ analytics.daily|length }}{% else %}0{% endif %}d</div>
+        </div>
+    </div>
+
+    <!-- Pending Approvals Section -->
+    {% if pending_users|length > 0 %}
+    <div class="card sub-card pending-section">
+        <h3 style="color: #fbbf24;">🕐 Pending Approvals</h3>
+        <p class="sub-card-p">New user registrations awaiting your authorization.</p>
+
+        <div class="user-list">
+            {% for user in pending_users %}
+            <div class="pending-item">
+                <div class="u-info">
+                    <h5>{{ user.username }} <span class="pending-badge">PENDING</span></h5>
+                    <p>{{ user.full_name or 'No name' }} · {{ user.email or 'No email' }} · {{ user.phone or 'No phone' }}</p>
+                    <p style="font-size: 0.7rem; margin-top: 0.25rem;">Applied: {{ user.created_at[:16] }}</p>
+                </div>
+                <div class="u-actions">
+                    <a href="{{ url_for('approve_user', user_id=user.id) }}" class="btn btn-primary btn-xs"
+                        style="background: #10b981; color: #fff;">✓ Approve</a>
+                    <a href="{{ url_for('reject_user', user_id=user.id) }}" class="btn btn-outline btn-xs"
+                        style="color: var(--danger); border-color: rgba(239, 68, 68, 0.3);"
+                        onclick="return confirm('Reject this user registration?')">✗ Reject</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card sub-card">
+        <h3>Network Participants</h3>
+        <p class="sub-card-p">Global directory of verified identity hashes.</p>
+
+        <div class="user-list">
+            {% for user in users %}
+            <div class="u-item">
+                <div class="u-info">
+                    <h5>{{ user.username }} 
+                        {% if user.role == 'admin' %}
+                        <span class="role-badge admin">ADMIN</span>
+                        {% elif user.role == 'moderator' %}
+                        <span class="role-badge moderator">MODERATOR</span>
+                        {% else %}
+                        <span class="role-badge user-role">USER</span>
+                        {% endif %}
+                        {% if user.status == 'pending' %}
+                        <span class="pending-badge">PENDING</span>
+                        {% elif user.status == 'rejected' %}
+                        <span class="role-badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">REJECTED</span>
+                        {% endif %}
+                    </h5>
+                    <p>{{ user.full_name or '' }} · Anchored since {{ user.created_at[:10] }}</p>
+                </div>
+                <div class="u-actions">
+                    {% if session.get('role') == 'admin' %}
+                        {% if user.role == 'user' and user.status == 'approved' %}
+                            <a href="{{ url_for('promote_user', user_id=user.id, target_role='moderator') }}" 
+                               class="btn btn-outline btn-xs"
+                               style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">↑ Moderator</a>
+                            <a href="{{ url_for('promote_user', user_id=user.id, target_role='admin') }}" 
+                               class="btn btn-primary btn-xs"
+                               style="background: var(--primary); color: #000;">↑ Admin</a>
+                            <a href="{{ url_for('ban_user', user_id=user.id) }}" class="btn btn-outline btn-xs"
+                                style="color: var(--danger); border-color: rgba(239, 68, 68, 0.3);"
+                                onclick="return confirm('Purge user and all related audit records?')">Revoke</a>
+                        {% elif user.role == 'moderator' %}
+                            <a href="{{ url_for('promote_user', user_id=user.id, target_role='admin') }}" 
+                               class="btn btn-primary btn-xs"
+                               style="background: var(--primary); color: #000;">↑ Admin</a>
+                            <a href="{{ url_for('demote_user', user_id=user.id) }}" 
+                               class="btn btn-outline btn-xs"
+                               style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">↓ Demote</a>
+                            <a href="{{ url_for('ban_user', user_id=user.id) }}" class="btn btn-outline btn-xs"
+                                style="color: var(--danger); border-color: rgba(239, 68, 68, 0.3);"
+                                onclick="return confirm('Purge user and all related audit records?')">Revoke</a>
+                        {% elif user.role == 'admin' and user.id != session.get('user_id') %}
+                            <a href="{{ url_for('demote_user', user_id=user.id) }}" 
+                               class="btn btn-outline btn-xs"
+                               style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);"
+                               onclick="return confirm('Demote this admin to regular user?')">↓ Demote</a>
+                        {% elif user.id == session.get('user_id') %}
+                            <span class="badge"
+                                style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); font-size: 0.65rem;">YOU (SUPERUSER)</span>
+                        {% endif %}
+                    {% else %}
+                        {# Moderator view - limited actions #}
+                        {% if user.role == 'admin' %}
+                        <span class="badge"
+                            style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); font-size: 0.65rem;">SUPERUSER</span>
+                        {% elif user.id == session.get('user_id') %}
+                        <span class="badge"
+                            style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); font-size: 0.65rem; color: #10b981;">YOU (MOD)</span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card sub-card">
+        <h3>Master Audit Trail</h3>
+        <p class="sub-card-p">Live feed of global decentralized operations.</p>
+
+        <div class="audit-list">
+            {% for activity in activities %}
+            <div
+                class="audit-item {% if 'FAIL' in activity.action or 'REJECT' in activity.action %}fail{% elif 'UPLOAD' in activity.action or 'SUCCESS' in activity.action or 'APPROVED' in activity.action %}success{% endif %}">
+                <div class="audit-main">
+                    <p>{{ activity.action }}: {{ activity.username }}</p>
+                    <span>{{ activity.details }}</span>
+                </div>
+                <div class="audit-time">
+                    <div>{{ activity.timestamp.split(' ')[0] }}</div>
+                    <div style="opacity: 0.5;">{{ activity.timestamp.split(' ')[1] }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

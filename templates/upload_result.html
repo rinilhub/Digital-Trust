@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Authenticity Confirmation | Digital Trust{% endblock %}
+{% block head %}
+<style>
+    .result-layout {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding-top: 5rem;
+        text-align: center;
+    }
+
+    .success-hero {
+        font-family: var(--font-head);
+        font-size: 3.5rem;
+        letter-spacing: -2px;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #10b981, #6ee7b7);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .fail-hero {
+        font-family: var(--font-head);
+        font-size: 3.5rem;
+        letter-spacing: -2px;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #ff4d4d, #fca5a5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .result-sub {
+        color: var(--text-dim);
+        font-size: 1.15rem;
+        margin-bottom: 5rem;
+    }
+
+    .qr-container {
+        display: inline-block;
+        background: #fff;
+        padding: 3rem;
+        border-radius: 4rem;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 4rem;
+        position: relative;
+    }
+
+    .qr-container img {
+        width: 300px;
+        height: 300px;
+        border-radius: 2rem;
+    }
+
+    .doc-summary {
+        text-align: left;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-top: 5rem;
+    }
+
+    .sum-item {
+        background: var(--glass);
+        padding: 2.5rem;
+        border-radius: 2rem;
+        border: 1px solid var(--glass-border);
+    }
+
+    .sum-item h5 {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        margin-bottom: 1rem;
+    }
+
+    .sum-item p {
+        font-family: var(--font-head);
+        font-size: 1.25rem;
+        font-weight: 700;
+        word-break: break-all;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-layout">
+    {% if result.status == 'SUCCESS' %}
+    <h1 class="success-hero">Asset Authenticated</h1>
+    <p class="result-sub">Cryptographical anchor successful. Document fingerprint persistent on the decentralized
+        network.</p>
+
+    <div class="qr-container">
+        <h4
+            style="color: #000; font-family: var(--font-head); font-size: 1.25rem; margin-bottom: 2rem; font-weight: 700; letter-spacing: -1px;">
+            TRUST SEAL QR CODE</h4>
+        <img src="{{ result.qr_url }}" alt="Verification QR Code">
+        <p style="color: #64748b; font-size: 0.85rem; margin-top: 2rem; font-weight: 700;">UNIQUE IDENTIFIER: {{
+            result.doc_id }}</p>
+    </div>
+
+    <div class="doc-summary">
+        <div class="sum-item">
+            <h5>Guard Status</h5>
+            <p style="color: #10b981;">CLEAN</p>
+        </div>
+        <div class="sum-item">
+            <h5>AI Confidence</h5>
+            <p>{{ result.ai_confidence }}%</p>
+        </div>
+        <div class="sum-item">
+            <h5>Ledger Index</h5>
+            <p>#{{ result.tx_id[:12] }}</p>
+        </div>
+    </div>
+
+    <div style="margin-top: 6rem; display: flex; gap: 2rem; justify-content: center;">
+        <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline" style="padding: 1.25rem 3.5rem;">Return To
+            Portal</a>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary" style="padding: 1.25rem 3.5rem;">Anchor Another</a>
+    </div>
+
+    {% elif result.status == 'REJECTED' %}
+    <h1 class="fail-hero">Asset Rejected</h1>
+    <p class="result-sub">Synthetic signature detected. Our AI Guard has flagged this asset for authenticity deviation.
+    </p>
+
+    <div class="card" style="max-width: 600px; margin: 0 auto; padding: 4rem 3rem; text-align: left;">
+        <h4 style="font-family: var(--font-head); font-size: 1.5rem; margin-bottom: 1.5rem;">Audit Reasoning</h4>
+        <p style="color: var(--text-dim); line-height: 1.8; font-size: 1.1rem; margin-bottom: 2.5rem;">
+            {{ result.reason }}<br>
+            Confidence Metric: {{ result.details.message }}
+        </p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary" style="width: 100%;">Redefine Asset</a>
+    </div>
+
+    {% else %}
+    <h1 class="fail-hero">System Exception</h1>
+    <p class="result-sub">{{ result.reason }}</p>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary" style="padding: 1.25rem 4rem;">Try Again</a>
+    {% endif %}
+</div>
+{% endblock %}

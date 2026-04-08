@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Digital Trust | The Future of Document Authenticity{% endblock %}
+{% block head %}
+<style>
+    .hero {
+        min-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding-top: 4rem;
+        position: relative;
+    }
+
+    .hero-pre {
+        font-family: var(--font-main);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 5px;
+        color: var(--primary);
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        opacity: 0;
+        animation: reveal 1s 0.2s forwards;
+    }
+
+    .hero-pre::before,
+    .hero-pre::after {
+        content: '';
+        width: 40px;
+        height: 1px;
+        background: var(--primary);
+    }
+
+    .hero h1 {
+        font-family: var(--font-head);
+        font-size: clamp(3rem, 8vw, 6.5rem);
+        line-height: 1;
+        letter-spacing: -3px;
+        text-align: center;
+        margin-bottom: 2rem;
+        background: linear-gradient(to bottom, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        opacity: 0;
+        animation: reveal 1s 0.4s forwards;
+    }
+
+    .hero-sub {
+        max-width: 650px;
+        font-size: 1.2rem;
+        color: var(--text-dim);
+        text-align: center;
+        margin-bottom: 4rem;
+        opacity: 0;
+        animation: reveal 1s 0.6s forwards;
+    }
+
+    @keyframes reveal {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 2rem;
+        opacity: 0;
+        animation: reveal 1s 0.8s forwards;
+    }
+
+    /* Features Grid */
+    .features-section {
+        margin-top: 5rem;
+        padding: 5rem 0;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+    }
+
+    .f-card {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        padding: 3.5rem 2.5rem;
+        border-radius: 2.5rem;
+        text-align: left;
+        transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .f-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--primary);
+        transform: translateY(-10px);
+    }
+
+    .f-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        font-size: 1.75rem;
+        color: var(--primary);
+    }
+
+    .f-card h3 {
+        font-family: var(--font-head);
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .f-card p {
+        color: var(--text-dim);
+        font-size: 0.95rem;
+    }
+
+    .f-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle at center, var(--primary), transparent 70%);
+        opacity: 0;
+        filter: blur(40px);
+        transition: 0.5s;
+    }
+
+    .f-card:hover::after {
+        opacity: 0.1;
+    }
+
+    /* Trust Section */
+    .trust-badge {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1rem 2rem;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 100px;
+        margin-bottom: 3rem;
+    }
+
+    .trust-badge span {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        color: var(--text-dim);
+    }
+
+    .trust-dot {
+        width: 6px;
+        height: 6px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #10b981;
+    }
+
+    /* Reveal animations */
+    .on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-pre">Secured by Decentralized Authority</div>
+    <h1 style="max-width: 1000px;">The Infinite Guard<br>For Digital Assets.</h1>
+    <p class="hero-sub">Enter the next echelon of document security. Our proprietary AI and blockchain framework ensures
+        that every document remains absolute, authentic, and unalterable.</p>
+
+    <div class="btn-group">
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary" style="padding: 1.25rem 3rem;">Enter
+            Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 1.25rem 3rem;">Initiate Account</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline" style="padding: 1.25rem 3rem;">Member Access</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="trust-badge" style="margin: 0 auto 5rem; width: fit-content;">
+        <div class="trust-dot"></div>
+        <span>AUTHORIZED LEDGER NETWORK ACTIVE</span>
+    </div>
+
+    <div class="features-grid">
+        <div class="f-card on-scroll">
+            <div class="f-icon">🛡️</div>
+            <h3>Synthetic Guard</h3>
+            <p>Our deep texture analysis detects AI-generated manipulations and adversarial attacks with unprecedented
+                granularity and accuracy.</p>
+        </div>
+        <div class="f-card on-scroll">
+            <div class="f-icon">⛓️</div>
+            <h3>Immutable Echo</h3>
+            <p>Documents are cryptographically anchored to a secure ledger, creating a persistent, verifiable
+                fingerprint that transcends time.</p>
+        </div>
+        <div class="f-card on-scroll">
+            <div class="f-icon">💎</div>
+            <h3>Quantum Seal</h3>
+            <p>Encrypted QR identifiers provide instantaneous verification, protected by multi-factor authentication and
+                biometric-ready protocols.</p>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 10rem 0; text-align: center;">
+    <h2 style="font-family: var(--font-head); font-size: 3rem; margin-bottom: 2rem;">Authenticity is No Longer<br>A
+        Question.</h2>
+    <p style="color: var(--text-dim); max-width: 500px; margin: 0 auto 4rem;">Join the standard for global digital
+        trust. Your journey to absolute security begins here.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Join the Network</a>
+</section>
+
+<script>
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.on-scroll').forEach((el) => observer.observe(el));
+</script>
+{% endblock %}

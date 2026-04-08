@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Asset Vault | Digital Trust{% endblock %}
+{% block head %}
+<style>
+    .vault-layout {
+        padding-top: 2rem;
+    }
+
+    .vault-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4rem;
+    }
+
+    .vault-header h2 {
+        font-family: var(--font-head);
+        font-size: 3rem;
+        letter-spacing: -2px;
+    }
+
+    .doc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+    }
+
+    .doc-card {
+        background: var(--glass);
+        padding: 2.5rem;
+        border-radius: 2.5rem;
+        border: 1px solid var(--glass-border);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+    }
+
+    .doc-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--primary);
+        transform: translateY(-10px);
+    }
+
+    .doc-id {
+        font-family: monospace;
+        font-size: 1.25rem;
+        color: var(--primary);
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .doc-filename {
+        font-size: 0.9rem;
+        color: var(--text-dim);
+        margin-bottom: 2rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .doc-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn-sm {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.75rem;
+    }
+
+    .tag {
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        padding: 0.4rem 0.8rem;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border-radius: 100px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .doc-preview {
+        width: 100%;
+        height: 180px;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 1.5rem;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .doc-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.8;
+        transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .doc-card:hover .doc-preview img {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    .no-preview {
+        color: var(--text-dim);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vault-layout">
+    <div class="vault-header">
+        <div>
+            <h2>Asset Vault</h2>
+            <p style="color: var(--text-dim);">Historical record of your anchored cryptographic assets.</p>
+        </div>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">Anchor New Asset</a>
+    </div>
+
+    {% if documents %}
+    <div class="doc-grid">
+        {% for doc in documents %}
+        <div class="doc-card">
+            <span class="tag">ANCHORED</span>
+            
+            <div class="doc-preview">
+                {% if doc.filename %}
+                <img src="{{ url_for('uploaded_file', filename=doc.filename) }}" alt="Asset Preview">
+                {% else %}
+                <div class="no-preview">No Digital Record</div>
+                {% endif %}
+            </div>
+
+            <span class="doc-id">{{ doc.doc_id }}</span>
+            <div class="doc-filename">{{ doc.details }}</div>
+
+            <div style="margin: 2rem 0; color: var(--text-dim); font-size: 0.8rem; font-weight: 600;">
+                TIMESTAMPTED: {{ doc.timestamp }}
+            </div>
+
+            <div class="doc-actions">
+                <a href="{{ url_for('public_verify', doc_id=doc.doc_id) }}" class="btn btn-outline btn-sm">VERIFY
+                    LIVE</a>
+                <a href="{{ url_for('static', filename='qrcodes/qr_' + doc.doc_id + '.png') }}" target="_blank"
+                    class="btn btn-primary btn-sm">VIEW SEAL</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div
+        style="text-align: center; padding: 10rem 0; background: var(--glass); border-radius: 3.5rem; border: 2px dashed var(--glass-border);">
+        <div style="font-size: 4rem; opacity: 0.2; margin-bottom: 2rem;">🗄️</div>
+        <h3 style="font-family: var(--font-head); font-size: 2rem; margin-bottom: 1rem;">The Vault is Empty</h3>
+        <p style="color: var(--text-dim); margin-bottom: 3rem;">No documents have been anchored to the ledger yet.</p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">Begin Anchoring Protocol</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
